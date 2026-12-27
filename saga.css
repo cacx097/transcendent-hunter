@@ -1,0 +1,116 @@
+/* v14 변환점의 먹빛 장면 (설계: docs/design/v14-milestone-drama-comic-choices.md 4장). saga.js 가 짓는 #saga 한 묶음과 배지, 화첩만 다룬다 */
+.saga { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: rgba(7, 6, 11, .97); color: #f2ead8; font-family: var(--serif); user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; outline: 0; animation: sgIn .12s linear both; }
+.saga[hidden], .saga [hidden] { display: none !important; }
+.saga.brd { cursor: default; }
+.saga-page { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: #07060b; box-shadow: 0 0 0 1px #c6aa76; overflow: hidden; }
+.saga-in { position: absolute; inset: 0; }
+.saga-pan { position: absolute; inset: 0; margin: 0; clip-path: var(--cp); overflow: hidden; background: #0b0a10; opacity: 0; transition: filter .3s; }
+.saga-pan.on { opacity: 1; animation: sgSlide .22s cubic-bezier(.2, .8, .3, 1) both; -webkit-mask-image: linear-gradient(100deg, #000 45%, transparent 62%); mask-image: linear-gradient(100deg, #000 45%, transparent 62%); -webkit-mask-size: 320% 100%; mask-size: 320% 100%; }
+.saga-pan.on.stamp { animation: sgStamp .08s steps(2, end) both; -webkit-mask-image: none; mask-image: none; }
+.saga-img { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; transform-origin: 50% 50%; animation: sgDrift var(--hold, 4s) linear both; }
+.saga-pan.up .saga-img { animation-name: sgUp; }
+.saga-pan.wash .saga-img { filter: grayscale(.85) brightness(.78) contrast(.96); }
+.saga-foc { position: absolute; visibility: hidden; }
+.saga-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.saga-lines polygon { fill: none; stroke: #f2ead8; stroke-width: 2; stroke-linejoin: miter; transition: opacity .3s; }
+.saga-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.saga-page::after { content: ""; position: absolute; inset: 0; background: #fff8e6; opacity: 0; pointer-events: none; }
+.saga-page.flash::after { animation: sgFlash .08s linear both; }
+.saga-page.hit .saga-in { animation: sgShake .08s linear both; }
+.saga-page.dim .saga-pan { filter: brightness(.3); } .saga-page.dim .saga-lines polygon { opacity: .22; }
+
+/* 글의 그릇: 이름표 없이 모양이 누구인지 말한다 */
+.saga-say { position: absolute; margin: 0; width: max-content; white-space: normal; text-wrap: balance; word-break: keep-all; overflow-wrap: break-word; animation: sgPop .06s linear both; }
+.saga-say[data-who="radio"] { padding: 13px 22px 14px 58px; color: #14110c; background: #f2ead8; font-weight: 600; font-size: 19px; line-height: 1.45; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.saga-say[data-who="radio"]::before { content: ""; position: absolute; inset: 5px; border: 1px dashed rgba(20, 17, 12, .5); pointer-events: none; }
+.saga-wave { position: absolute; left: 20px; top: 50%; width: 24px; height: 24px; margin-top: -12px; display: flex; align-items: center; gap: 4px; }
+.saga-wave u { flex: 1; height: 40%; background: #8f2410; animation: sgWave .5s ease-in-out infinite alternate; } .saga-wave u:nth-child(2) { height: 100%; animation-delay: .12s; } .saga-wave u:nth-child(3) { height: 62%; animation-delay: .25s; }
+.saga-say[data-who="hero"] { padding: 15px 28px 16px; color: #14110c; background: #f2ead8; border-radius: 30px; font-weight: 700; font-size: 21px; line-height: 1.4; box-shadow: 0 0 0 2px #14110c; }
+.saga-say[data-who="hero"]::after { content: ""; position: absolute; right: -30px; top: 50%; width: 44px; height: 22px; margin-top: -4px; background: #f2ead8; clip-path: polygon(0 0, 100% 35%, 0 100%); }
+.saga-say[data-who="dark"] { padding: 18px 34px 20px; color: #f2ead8; font-weight: 700; font-size: 21px; line-height: 1.4; letter-spacing: .02em; background: #07060b; clip-path: polygon(0 14%, 4% 4%, 12% 8%, 22% 0, 36% 6%, 52% 1%, 66% 7%, 80% 0, 91% 7%, 98% 3%, 100% 22%, 97% 42%, 100% 62%, 96% 80%, 99% 95%, 88% 92%, 76% 100%, 60% 94%, 44% 100%, 30% 93%, 16% 100%, 6% 93%, 1% 98%, 3% 74%, 0 54%, 3% 34%); }
+.saga-say[data-who="narr"] { padding: 12px 20px 13px; color: #f2ead8; background: rgba(7, 6, 11, .86); border-left: 3px solid #d3a84e; font-weight: 500; font-size: 18px; line-height: 1.5; }
+
+/* 선택 판 */
+.saga-board { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 50px 62px; outline: 0; }
+.saga-board.up { animation: sgRise .3s cubic-bezier(.2, .8, .3, 1) both; }
+.saga-board h2 { margin: 0; font: 900 34px/1.2 var(--disp); letter-spacing: .08em; color: #f6e2a0; text-shadow: 0 2px 0 #07060b, 0 0 18px rgba(0, 0, 0, .9); outline: 0; }
+.saga-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; width: 1180px; }
+.saga .saga-card { position: relative; display: flex; flex-direction: column; align-items: center; width: 380px; height: 372px; margin: 0; padding: 0 20px 16px; overflow: hidden; color: #f2ead8; text-align: center; white-space: normal; word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; font: 500 14px/1.5 var(--serif); letter-spacing: 0; background: linear-gradient(180deg, #1d1c25, #101017); border: 1px solid #6b5a3c; border-top: 3px solid var(--r); border-radius: 0; box-shadow: 0 10px 30px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(246, 226, 160, .08); cursor: pointer; transition: transform .12s, filter .12s, border-color .12s; }
+.saga-em { display: flex; flex: 0 0 148px; align-items: center; justify-content: center; width: calc(100% + 40px); margin: 0 -20px 12px; background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--r) 34%, transparent), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, .15), rgba(0, 0, 0, .5)); border-bottom: 1px solid rgba(198, 170, 118, .3); color: var(--r); }
+.saga-em svg { width: 104px; height: 104px; } .saga-em i { width: 104px; height: 104px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.saga-kd { min-height: 18px; font: 600 13px/18px var(--serif); color: var(--r); }
+.saga-card b { display: block; width: 100%; margin: 2px 0 8px; font: 900 26px/1.3 var(--disp); color: #fff8e6; white-space: nowrap; }
+.saga-card.nm b { font-size: 22px; white-space: normal; }
+.saga-tx { display: block; width: 100%; font-size: 14px; line-height: 21px; } .saga-card.sm .saga-tx { font-size: 13px; line-height: 19px; }
+.saga-sb { display: block; width: 100%; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(198, 170, 118, .22); font-size: 13px; line-height: 19px; color: #d3bc90; }
+.saga-card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; text-align: left; font-size: 14px; line-height: 20px; } .saga-card dt { color: #b3a88f; white-space: nowrap; } .saga-card dd { margin: 0; }
+.saga-card.gold { border-color: #f6e2a0; border-top-color: #f6e2a0; }
+.saga-board[data-id="g2"] .saga-cards { gap: 40px; } .saga-board[data-id="g2"] .saga-card { width: 520px; }
+.saga-board[data-id="g3"] { gap: 14px; } .saga-board[data-id="g3"] .saga-card { height: 250px; padding-bottom: 10px; } .saga-board[data-id="g3"] .saga-em { flex-basis: 62px; margin-bottom: 8px; } .saga-board[data-id="g3"] .saga-em svg { width: 46px; height: 46px; } .saga-board[data-id="g3"] .saga-sb { margin-top: 7px; padding-top: 7px; }
+.saga-board[data-id="g3"] .saga-card.gold { height: auto; min-height: 172px; } .saga-board[data-id="g3"] .saga-card.gold .saga-em { display: none; } .saga-board[data-id="g3"] .saga-card.gold .saga-kd { margin-top: 10px; } .saga-board[data-id="g3"] .saga-card.gold b { margin: 0 0 4px; font-size: 22px; }
+.saga-board[data-id="g3"] .saga-card.gold .saga-tx { font-size: 13px; line-height: 18px; } .saga-board[data-id="g3"] .saga-card.gold .saga-sb { margin-top: 4px; padding-top: 4px; line-height: 17px; }
+.saga .saga-card:hover, .saga .saga-card:focus-visible { transform: translateY(-4px); border-color: #f6e2a0; filter: none; }
+.saga-cards:has(.saga-card:hover) .saga-card:not(:hover) { filter: brightness(.8); }
+.saga .saga-card:focus-visible, .saga .saga-skip:focus-visible { outline: 2px solid #8fe6f6; outline-offset: 3px; }
+.saga-note { margin: 0; max-width: 1100px; text-align: center; font-size: 14px; line-height: 1.5; color: #cfc6b2; text-shadow: 0 1px 2px #000; } .saga-note span { color: inherit !important; } .saga-msg { display: block; color: #ffd08a; }
+
+.saga-board[data-id="g2"] .saga-em { flex-basis: 104px; } .saga-board[data-id="g2"] .saga-em svg { width: 72px; height: 72px; }
+
+/* 답 컷: 도장과 지문 */
+.saga-ans { position: absolute; inset: 0; pointer-events: none; }
+.saga-ans::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 44%, rgba(7, 6, 11, .8) 74%); } .saga-ans.l::before { background: linear-gradient(270deg, transparent 44%, rgba(7, 6, 11, .8) 74%); }
+.saga-ans::after { content: ""; position: absolute; left: -10%; top: 50%; width: 120%; height: 92px; margin-top: -46px; background: #07060b; clip-path: polygon(0 58%, 30% 30%, 62% 12%, 100% 0, 88% 34%, 54% 62%, 20% 88%, 0 100%); transform: rotate(-24deg); opacity: 0; animation: sgSlash .5s cubic-bezier(.3, .7, .3, 1) both; }
+.saga-box { position: absolute; right: 64px; top: 250px; width: 520px; z-index: 1; text-align: center; } .saga-ans.l .saga-box { right: auto; left: 64px; }
+.saga-stamp { display: block; padding: 6px 0 10px; font: 900 64px/1.15 var(--disp); white-space: nowrap; letter-spacing: .04em; color: #f2e2c5; background: linear-gradient(180deg, #fff8e6 12%, #f2e2c5 45%, #d3a84e 92%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 1px #07060b) drop-shadow(0 3px 0 #07060b) drop-shadow(0 0 10px #07060b); transform: rotate(-4deg); animation: sgSeal .16s cubic-bezier(.2, .9, .3, 1) both; }
+.saga-cap { display: flex; justify-content: center; margin-top: 26px; } .saga-cap .saga-say { position: relative; max-width: 500px; text-align: left; }
+.saga-ans.back .saga-stamp { animation: sgFade .6s linear both; }
+
+/* 아래 줄 */
+.saga-bar { position: absolute; right: 14px; bottom: 8px; display: flex; align-items: center; gap: 14px; z-index: 2; } .saga.tall .saga-bar { bottom: 0; }
+.saga-dots { display: flex; gap: 6px; } .saga-dots i { width: 8px; height: 8px; transform: rotate(45deg); background: rgba(7, 6, 11, .8); border: 1px solid #c6aa76; } .saga-dots i.on { background: #d3a84e; }
+.saga .saga-skip { min-height: 44px; min-width: 44px; margin: 0; padding: 0 16px; color: #f2ead8; background: rgba(7, 6, 11, .82); border: 1px solid #8a6a3a; border-radius: 2px; font: 600 14px var(--serif); cursor: pointer; } .saga-skip small { margin-left: 8px; font-size: 12px; color: #c6aa76; } .saga .saga-skip:hover { border-color: #f6e2a0; }
+
+/* 좁은 창: 한 컷씩 본다. 글자는 줄이지 않는다 */
+.saga.solo .saga-page { width: 100%; height: 100%; box-shadow: none; } .saga.solo .saga-pan { clip-path: none; } .saga.solo .saga-pan.old { display: none; } .saga.solo .saga-lines { display: none; }
+.saga.solo .saga-img { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background-size: cover; background-position: var(--fx) var(--fy); }
+.saga.solo .saga-says { position: absolute; left: 16px; right: 16px; bottom: 74px; display: flex; flex-direction: column; align-items: center; gap: 12px; } .saga.solo .saga-says .saga-say { position: relative; left: auto !important; top: auto !important; max-width: 100% !important; } .saga.solo .saga-say[data-who="hero"]::after { display: none; }
+.saga.solo .saga-board { justify-content: flex-start; gap: 12px; padding: 18px 14px 74px; overflow-y: auto; touch-action: pan-y; } .saga.solo .saga-cards { width: 100%; gap: 12px !important; } .saga.solo .saga-board .saga-card { width: min(380px, 100%); height: auto; min-height: 120px; } .saga.solo .saga-board h2 { font-size: 26px; } .saga.solo .saga-em { flex-basis: 64px; } .saga.solo .saga-em :is(svg, i) { width: 48px; height: 48px; } .saga.solo .saga-card b { white-space: normal; }
+.saga.solo .saga-box { left: 20px !important; right: 20px; top: auto; bottom: 96px; width: auto; }
+
+/* 전투 화면 안의 한 컷 (천공의 문) */
+.saga-cut { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; background: #07060b; container-type: size; box-shadow: inset 0 0 0 2px #c6aa76; animation: sgIn .14s linear both; } .saga-cut[hidden] { display: none; }
+.saga-cut .saga-img { inset: 0; background-size: cover; background-position: 50% 74%; }
+.saga-cut .saga-say { position: absolute; z-index: 1; max-width: 46%; font-size: 17px; } .saga-cut .saga-say[data-who="radio"] { left: 3%; top: 7%; font-size: 17px; } .saga-cut .saga-say[data-who="narr"] { right: 3%; top: 9%; max-width: 40%; font-size: 16px; }
+.saga-ttl { position: absolute; right: 4%; bottom: 7%; font: 900 clamp(24px, 9cqh, 54px)/1.1 var(--disp); letter-spacing: .1em; color: #f6e2a0; text-shadow: 0 0 4px #07060b, 0 3px 0 #07060b, 0 0 16px #07060b; animation: sgPop .3s .3s linear both; }
+.saga.out, .saga-cut.out { pointer-events: none; animation: sgWipe .3s ease-in both; }
+
+/* 배지: 운명의 갈림길(금박)과 지난 장면(봉랍). 앞의 규칙보다 세게: 봉랍은 큰 단추 줄에 서도 44 x 44 다 */
+#sagaBtn.live { position: relative; padding: 8px 14px; font-family: var(--serif); letter-spacing: .04em; background: linear-gradient(rgba(124, 98, 50, .94), rgba(52, 42, 24, .95)); border-color: var(--gold); color: #f2eee3; } #sagaBtn.live:not([data-sm]) { animation: gate 1.4s infinite; } #sagaBtn.live small { display: block; font-size: 12px; }
+body #game #acts #sagaBtn.past:not(#gChip) { order: 0; flex: 0 0 44px; position: relative; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin-left: 6px; padding: 0 !important; border: 0 !important; border-radius: 50% !important; color: #ffe2d2 !important; font: 900 18px/44px var(--disp) !important; text-align: center; text-shadow: 0 1px 1px #3a0c0e; background: radial-gradient(circle at 36% 30%, #d8553f 0, #a3261f 38%, #6d1411 78%, #4a0c0c 100%) !important; box-shadow: 0 0 0 2px #5a0f0d, inset 0 0 0 3px rgba(255, 190, 160, .22), 0 3px 8px rgba(0, 0, 0, .6) !important; animation: none !important; }
+#sagaBtn.past u { position: absolute; right: -4px; top: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #f2ead8; color: #14110c; font: 700 12px/18px var(--serif); text-decoration: none; text-shadow: none; }
+
+/* 화첩 */
+.saga-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; margin: 12px 0; max-height: 58vh; overflow-y: auto; padding: 2px; }
+.modal .saga-album > * { word-break: keep-all; overflow-wrap: break-word; } .modal .saga-th { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; white-space: normal; min-height: 44px; margin: 0; padding: 0 0 8px; text-align: left; overflow: hidden; } .saga-th i { display: block; aspect-ratio: 16 / 9; background: #0b0a10 center / cover; border-bottom: 1px solid #55472f; } .saga-th b, .saga-th small { display: block; margin: 6px 10px 0; font-size: 14px; } .saga-th small { margin-top: 2px; font-size: 12px; color: var(--dim); } .saga-th em { font-style: normal; font-weight: 700; color: var(--gold); }
+.saga-th.off { border: 1px solid #3a3f4d; opacity: .85; } .saga-th.off i { background: radial-gradient(ellipse at 40% 55%, #000 0, #000 26%, transparent 46%), radial-gradient(ellipse at 62% 42%, #000 0, transparent 34%), radial-gradient(ellipse at 74% 66%, #000 0, transparent 22%), #23222b; }
+.saga-fork { height: 150px; margin: 0 0 12px; background: #07060b url("assets/v13/saga-fork.webp") 50% 34% / cover; border: 1px solid #6b5a3c; } .saga-half { display: block; height: 64px; margin: -4px -4px 8px; background: url("assets/v13/saga-fork.webp") 0 22% / 200%; } .saga-half.r { background-position: 100% 22%; }
+
+@keyframes sgIn { from { opacity: 0; } }
+@keyframes sgSlide { from { transform: translate(-24px, 6px); -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { transform: none; -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@keyframes sgStamp { from { transform: scale(1.03); } to { transform: none; } }
+@keyframes sgDrift { from { transform: scale(1.06) translateX(1.2%); } to { transform: none; } }
+@keyframes sgUp { from { transform: scale(1.06) translateY(1.5%); } to { transform: scale(1.06) translateY(-1.5%); } }
+@keyframes sgShake { 0%, 100% { transform: none; } 30% { transform: translate(var(--shk), calc(var(--shk) * -1)); } 65% { transform: translate(calc(var(--shk) * -1), var(--shk)); } }
+@keyframes sgFlash { from { opacity: .25; } to { opacity: 0; } }
+@keyframes sgPop { from { opacity: 0; } }
+@keyframes sgWave { to { transform: scaleY(.45); } }
+@keyframes sgRise { from { opacity: 0; transform: translateY(40px); } }
+@keyframes sgSlash { from { clip-path: polygon(0 58%, 0 58%, 0 58%, 0 100%, 0 100%, 0 100%, 0 100%, 0 100%); } 55% { opacity: 1; clip-path: polygon(0 58%, 30% 30%, 62% 12%, 100% 0, 88% 34%, 54% 62%, 20% 88%, 0 100%); } to { opacity: 0; } }
+@keyframes sgSeal { from { opacity: 0; transform: rotate(-4deg) scale(1.5); } to { opacity: 1; transform: rotate(-4deg); } }
+@keyframes sgFade { from { opacity: 0; } }
+@keyframes sgWipe { from { -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 40%); mask-image: linear-gradient(100deg, transparent 30%, #000 40%); -webkit-mask-size: 340% 100%; mask-size: 340% 100%; -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 40%); mask-image: linear-gradient(100deg, transparent 30%, #000 40%); -webkit-mask-size: 340% 100%; mask-size: 340% 100%; -webkit-mask-position: 0 0; mask-position: 0 0; } }
+
+/* 움직임 줄이기: 흔들림, 번쩍임, 느린 움직임, 입자가 없다. 머무는 시간과 글과 판은 같다 */
+:is(.saga, .saga-cut).low :is(.saga-img, .saga-wave u, .saga-in) { animation: none !important; } .saga.low .saga-page::after { display: none; } .saga.low .saga-fx { display: none; }
+.saga.low :is(.saga-pan.on, .saga-pan.on.stamp, .saga-board.up, .saga-stamp) { animation: sgFade .15s linear both !important; -webkit-mask-image: none; mask-image: none; } .saga.low .saga-ans::after { display: none; } .saga.low .saga-card { transition: none; } .saga.low .saga-card:is(:hover, :focus-visible) { transform: none; }
+.saga.low.out, .saga-cut.low.out { animation: sgGone .15s linear both; } @keyframes sgGone { to { opacity: 0; } }
