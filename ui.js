@@ -252,7 +252,7 @@
     ['skill', T('스킬 조합 바꿔 보기'), T('스킬 칸에서 파밍, 보스, 생존 중 하나를 누르면 조합이 바뀌어요.'), 'skill', '.plans button', function (S) { return (S.cnt.set || 0) >= 1; }],
     ['train', T('직접 수련해 보기'), T('수련 칸에서 자동 수련을 끄고 몰아서 수련을 누르세요. 직접 누르면 가끔 깨달음으로 한 단계가 덤으로 올라요. 해 본 뒤에는 자동 수련을 다시 켜 두면 돼요.'), 'train', function (S) { return S.autoTrain ? '[data-act="autoTrain"]' : '[data-act="trainMax"]'; }, function (S) { return (S.cnt.man || 0) >= 1; }],
     ['regress', T('회귀하기'), T('12층을 넘으면 회귀 칸이 열려요. 회귀하면 1층으로 돌아가지만, 기억의 조각으로 영구히 강해져서 더 높이 올라요.'), 'regress', '[data-act="regress"]', function (S) { return S.regress >= 1; }],
-    ['rankD', T('20층 관리자 토벌'), T('물 구슬은 여럿을 한꺼번에 치는 스킬로 걷어 내요. D급이 되면 2배속이 열려요.'), '', function () { return trialGo() ? '#trialBtn' : ''; }, function (S) { return S.grades >= 2; }]
+    ['rankD', T('20층 관리자 토벌'), T('물 구슬은 여럿을 한꺼번에 치는 스킬로 걷어 내요.'), '', function () { return trialGo() ? '#trialBtn' : ''; }, function (S) { return S.grades >= 2; }]
   ];
   // 전투 화면 아래 한 줄에 보이는 짧은 한마디 (긴 설명은 위 GUIDE 의 셋째 칸: ? 를 누르면 펴진다)
   var GSHORT = { tap: T('자동 전투 중 · 전투 화면을 누르세요'), watch: T('첫 층을 넘을 때까지 지켜보세요'), sub: T('첫 층을 넘으면 뜨는 금빛 단추를 누르세요'), work: T('공방 칸에서 만들 것을 고르세요'), od: T('폭주 단추가 금빛으로 빛나면 누르세요 (Space)'),
@@ -467,7 +467,7 @@
   // ---------- 차례로 열리는 칸 (2026-11-21) ----------
   // 첫 헌터는 전투 화면과 수련, 기록 칸만 가지고 시작한다. 나머지는 때가 되면 하나씩 열리고(조건은 engine.js 의 ulNow), 열릴 때 처음 안내가 한 번 뜬다.
   // S.ul = { 이름표: 1 열렸다(아직 안 열어 봤다: 칸 이름이 빛난다) | 2 열어 봤다 }. 저장에 함께 남는다.
-  // 장비(gear)와 함께 마석·찾은 균열 칸과 협회 의뢰가, 회귀(regress)와 함께 기억의 조각 칸이 보인다. 배속(speed)은 2배가 열릴 때 뜨는 안내가 이미 있어서 글이 없다
+  // 장비(gear)와 함께 마석·찾은 균열 칸과 협회 의뢰가, 회귀(regress)와 함께 기억의 조각 칸이 보인다. 배속은 현재 해금 조건에 맞춰 전투 화면에 보인다
   var ULK = ['work', 'gear', 'skill', 'abil', 'auc', 'regress', 'mast', 'imp', 'deep'];
   var ULT = {
     work: T('공방 칸이 열렸어요. 만들 것을 고르면 재료가 모이는 대로 만들어요.'),
@@ -482,7 +482,7 @@
   var ulCard = '';   // 줄을 서 있거나 떠 있는 "열렸습니다" 안내. 이것이 지나가야 다음 것이 열린다 (한 번에 하나)
   // 저장에 없으면 만든다: 이 기능이 생기기 전의 저장, 둘째 헌터부터, 확인용 주소. 늘 보이던 칸(스킬, 장비, 능력)과 이미 쓰던 것은 그대로 열려 있고 안내는 뜨지 않는다
   function ulOf(S) {
-    if (!S.ul) { var now = S === game.S ? game.ulNow() : {}; S.ul = { gear: 2, skill: 2, abil: 2 }; if (S.sub) S.ul.work = 2; if (now.regress || S.no > 1) S.ul.regress = 2; if (S.grades >= P.aucRank) S.ul.auc = 2; if (now.speed) S.ul.speed = 2; }
+    if (!S.ul) { var now = S === game.S ? game.ulNow() : {}; S.ul = { gear: 2, skill: 2, abil: 2 }; if (S.sub) S.ul.work = 2; if (now.regress || S.no > 1) S.ul.regress = 2; if (S.grades >= P.aucRank) S.ul.auc = 2; }
     return S.ul;
   }
   function ulBusy() { return !!ulCard && (tipQ.indexOf(ulCard) >= 0 || (!$('tip').hidden && $('tip').textContent === ulCard)); }
@@ -496,7 +496,6 @@
   function mastNews() { attn(); Snd.play('rank'); V.flash = Math.max(V.flash, 0.25); V.label = { s: T('경 지'), t: 2, big: true }; toastQ.push([T('경지가 열렸어요'), T('수련 칸'), T('괴물을 쓰러뜨릴 때마다 경험이 쌓여 영구히 강해져요')]); log(T('<em>[경지]</em> 경지가 열렸어요. 이제부터 쓰러뜨린 괴물마다 경험이 쌓여요. 수련 칸에서 세 갈래 가운데 하나를 올려요.')); }
   function checkUl() {
     var S = game.S, u, now, i, k; if (!S || arena) return; u = ulOf(S); now = game.ulNow();
-    if (!u.speed && now.speed) u.speed = 2;
     for (i = 0; i < ULK.length; i++) {
       k = ULK[i]; if (u[k] || !now[k]) continue;
       if (eHold(k)) continue;
@@ -524,7 +523,7 @@
       if (u && (n === 'skill' || n === 'gear' || n === 'abil')) x.hidden = !u[n];
     });
     if (S) { $('tabWork').hidden = !(S.sub && u.work); if (tab === 'work' && !S.sub) tab = 'train'; }   // 공방 칸은 보조 직업을 고르면 나타난다
-    if (S) { $('tabRegress').hidden = $('stShard').hidden = !u.regress; $('stStone').hidden = $('stGear').hidden = !u.gear; $('spdBox').hidden = !u.speed; }   // 회귀 칸은 쓸 수 있게 될 때 나타난다
+    if (S) { $('tabRegress').hidden = $('stShard').hidden = !u.regress; $('stStone').hidden = $('stGear').hidden = !u.gear; }   // 회귀 칸은 쓸 수 있게 될 때 나타난다
     dots = S ? dotsShown() : {};
     TABO.forEach(function (n) { if (by[n] && !by[n].hidden) vs.push(n); });
     plan = isPhone() ? tabPlan(vs) : { bar: vs, more: [] }; key = (isPhone() ? 'p:' : 'd:') + plan.more.join();
@@ -574,8 +573,13 @@
   function introCard() {
     modal(T('<div class="k">HOW TO PLAY</div><h2>탑에 오신 것을 환영해요</h2>').replace('<h2>', '<h2 id="introT">') + ayShort() +
       '<p class="bon">' + T('1층을 넘으면 금빛 단추를 누르세요. 공방에서 만들 물건을 정하는 첫 선택이에요.') + '</p>' +
-      '<p class="sw">' + T('<b>켜고 끄기</b>자동 수련: 수련 칸 · 성좌의 메시지, 소리, 음악: 설정 · 작은 창: {1} · 배속: {0}급부터').replace('{0}', E.RANK[P.speedRank[1]]).replace('{1}', isPhone() ? T('더보기') : T('맨 위 줄')) + '</p>' +
+      '<p class="sw">' + T('<b>켜고 끄기</b>자동 수련: 수련 칸 · 성좌의 메시지, 소리, 음악: 설정 · 작은 창: {1} · 배속: 첫 회귀 또는 D급').replace('{1}', isPhone() ? T('더보기') : T('맨 위 줄')) + '</p>' +
       '<div class="row"><span class="grow" style="color:var(--dim)">' + T('자세한 것은 도움말에 있어요.') + '</span><button class="go" data-act="close">' + T('탑에 오르기') + '</button></div>');
+  }
+  function speedHelp() {
+    return '<p class="bon">' + T('첫 회귀를 하거나 20층을 넘어 D급이 되면 2배속이 열려요.') + ' '
+      + (P.demoCap ? '' : T('40층을 넘어 B급이 되면 4배속이 열려요.') + ' ')
+      + T('이미 오른 층을 다시 오를 때만 빨라져요. 새 층, 관리자전, 힘 기르기는 1배로 진행해요.') + '</p>';
   }
   function helpCard() {
     modal(T('<div class="k">HELP</div><h2>도움말</h2>') + ayHtml() + '<p>' + T('칸마다 오른쪽 위의 ? 단추를 누르면 그 칸의 자세한 설명이 그 자리에서 펴져요. 길잡이의 ? 도 같아요.') + '</p>' +
@@ -586,7 +590,7 @@
       T('<p>61층부터는 열 층마다 괴물이 한 세트에 약해요. 그 세트를 두 부위 넘게 끼면 피해가 크게 늘어요. 어느 세트인지는 장비 칸 위쪽에 적혀 있고, 알아서 끼기가 층대에 맞춰 바꿔 줘요. 변칙 탑의 뒤쪽 싸움도 약한 세트가 있어요.</p>') +
       T('<h3>길 고르기</h3><p>60층까지 처음 오르는 층은 방 두셋으로 나뉘어요. 싸우는 동안 다음 방을 골라 두세요. 고르지 않으면 헌터가 위험한 방을 피해 알아서 가요.</p>') +
       T('<h3>폭주, 균열, 강화</h3><p>폭주는 게이지가 차면 눌러서 잠깐 피해를 올려요. 균열은 5층마다 열리고 장비 하나를 골라요. 강화는 장비 칸에서 마석으로 무기를 올려요.</p>') +
-      T('<h3>회귀</h3><p>오래 막히면 1층으로 돌아가 기억의 조각을 얻어요. 조각은 전투력과 골드를 영구히 올려서, 돌아갈수록 더 높이 올라요.</p>') +
+      T('<h3>회귀</h3><p>오래 막히면 1층으로 돌아가 기억의 조각을 얻어요. 조각은 전투력과 골드를 영구히 올려서, 돌아갈수록 더 높이 올라요.</p>') + speedHelp() +
       T('<h3>상층</h3><p>60층은 천공의 문이에요. 넘으면 S급이 되고, 61층부터는 S급만 오르는 상층이에요. 구역마다 규칙이 하나씩 있고(전투 화면 왼쪽 위의 이름표를 누르면 보여요), 91~99층은 층마다 관리자급이 지켜요. 93, 96, 99층은 쉼터예요.</p>') +
       T('<h3>정상 이후</h3><p>정상({0}층)에 오르면 이명을 얻고 성좌(다음 헌터를 후원)나 초월자(끝없는 층)가 돼요. 성좌들은 전장에서 재앙을 토벌하고, 한 헌터가 정상에 서고 여섯 계열 중 넷이 천공의 문(60층)을 넘으면 최종 관문이 열려요.</p>').replace('{0}', P.floors) +
       (DEMO ? '' : T('<p>60층(천공의 문)을 넘은 다음부터는 회귀 칸에 긴 목표가 하나씩 열려요. 규칙이 뒤바뀐 관리자, 별자리판, 관리자 도면, 변칙 탑, 트로피예요. 쉬어도 잃는 것은 없어요.</p>')) +
@@ -1781,6 +1785,7 @@
     var S = game.S, op = game.titleOptions(), h; if (sumPick < 0) sumPick = Math.max(0, op.map(function (o) { return !!o.fit; }).indexOf(true));   // 지금 플레이에 맞는 이명을 먼저 골라 둔다 (v12.5 5차)
     h = '<div class="k">SUMMIT</div><h2 id="summitTitle" tabindex="-1">' + T('탑의 정상에 섰어요') + '</h2><p>' + CLS[S.cls].n + T(' 헌터 · ') + fmtT(S.rec.top || S.t) + T(' · 회귀 ') + S.regress + T('번</p>');
     if (PXON) h = h.replace('</div><h2', '</div><div class="saga-fork"></div><h2');   // v14 G5: 갈림길 그림
+    h += relayEchoEnding(100);
     var memory = summit.status(S, DEMO);
     if (memory && memory.stage === 3) h += beaconMemory(S, memory.path);
     else if (memory && memory.ready) h += '<div class="row"><button data-act="beaconOpen" data-v="summit">' + T('관측소의 신호를 마저 보내요') + '</button></div>';
@@ -2052,7 +2057,7 @@
     modal(T('<div class="k">ENDING</div><h2>방치했더니, 초월했어요</h2>') +
       T('<p class="sys">[시스템] 최초의 성좌가 쓰러졌습니다. 탑이 조용해집니다.</p>') +
       T('<p>탑은 벌이 아니었다. 별이 될 자를 기르는 요람이었다.</p><p>네 갈래의 길 끝에서 헌터들은 급수로 잴 수 없는 이름을 얻었고, 이제 밤하늘에는 당신이 올린 성좌들이 빛난다.</p><p>최초의 성좌가 남긴 자리는 비어 있다. 그 자리에 누가 오를지는 다음 이야기다.</p>') +
-      creditsHtml() + '<p class="bon">' + T('끝까지 해 주셔서 고마워요.') + '</p>' +
+      relayEchoEnding(100) + creditsHtml() + '<p class="bon">' + T('끝까지 해 주셔서 고마워요.') + '</p>' +
       T('<p style="color:var(--dim)">자유 모드: 초월 층과 성좌들의 전장은 계속 열려 있어요.</p><div class="row"><span class="grow"></span><button class="go" data-act="close">계속하기</button></div>'), true);
   }
   function arenaHtml() {
@@ -2360,15 +2365,27 @@
   }
   function sigsCard() { modal(T('<div class="k">HUNTER</div><h2>보조 직업과 성흔</h2>') + sigsHtml() + T('<p style="color:var(--dim)">같은 갈래의 성흔을 셋 모으면 공명해 효과가 1.5배가 돼요. 성흔은 회귀하면 사라져요.</p><div class="row"><span class="grow"></span><button class="go" data-act="close">닫기</button></div>')); }
   // 공방: 만드는 것의 이름과 설명. 효과 값은 엔진의 ITEMFX 에서 읽는다
-  var VER = '2026.12.27 v15.1';   // 올릴 때마다 바꾼다. 제목 화면 아래에 보인다 (예전 판을 보고 있는지 알 수 있게)
+  var VER = '2026.12.30.1';   // 올릴 때마다 바꾼다. 제목 화면 아래에 보인다 (예전 판을 보고 있는지 알 수 있게)
   // 가게로 가는 길 (체험판만): 시작 화면의 링크, 설정 칸의 수수한 줄 하나(storeRow), 체험판 끝 카드 안의 보통 단추 하나. 놀이 화면에는 가게로 가는 것이 없다
   // (v12.5 3차 재검증, game-monetization-ux 3: 끝 카드를 닫은 뒤 놀이 화면 위 줄에 남던 금빛 링크 #menuStore 를 뗐다. 닫으면 다시 권하지 않는다)
-  function storeLabel() { return window.HUNTER_PAID ? T('유료 서포터판 보기') : window.HUNTER_STORE ? T('Steam 찜') : T('정식판 안내'); }
-  function storeUrl() { return window.HUNTER_PAID || window.HUNTER_STORE || window.HUNTER_SUPPORT; }
+  function firstJobStore(id) {
+    var url = DEMO && window.hunterSteamStore();
+    if (!url || game.S.ended || game.S.best >= P.demoCap) return false;
+    modal('<h2>' + JOBN[id] + '</h2><p>' + jobText(id) + '</p><div class="row"><a id="firstJobSteam" href="' + url + '" target="_blank" rel="noopener noreferrer">' + T('Steam 찜') + '</a><span class="grow"></span><button class="go" data-act="close">' + T('닫기') + '</button></div>', false, true);
+    return true;
+  }
+  var firstJobStorePending = '';
+  function showFirstJobStore() {
+    var id = firstJobStorePending;
+    firstJobStorePending = '';
+    return !!id && firstJobStore(id);
+  }
+  function storeLabel() { return window.HUNTER_PAID ? T('유료 서포터판 보기') : window.hunterSteamStore() ? T('Steam 찜') : T('정식판 안내'); }
+  function storeUrl() { return window.HUNTER_PAID || window.hunterSteamStore() || window.HUNTER_SUPPORT; }
   function storeRow() { return DEMO && storeUrl() ? '<div class="row" id="setStore"><span class="grow">' + T('정식판') + '</span><button data-act="store">' + storeLabel() + '</button></div>' : ''; }
   if (DEMO) {
     (function () {
-      var a = $('titleStore'), paid = window.HUNTER_PAID, steam = window.HUNTER_STORE;
+      var a = $('titleStore'), paid = window.HUNTER_PAID, steam = window.hunterSteamStore();
       if (!storeUrl()) return;   // Steam 에 올리는 묶음: 가게 주소가 비어 있으면 링크도 없다 (v12.6, desktop/pack.cjs)
       a.href = storeUrl(); a.textContent = storeLabel();
       a.title = paid ? T('itch.io 서포터판 보기') : steam ? T('Steam에서 정식판 찜하기') : T('itch.io 서포터판 안내 · Steam 출시 예정');
@@ -2476,9 +2493,10 @@
     modal(h + T('</div><p style="color:var(--dim)">장비의 효과는 계속 쌓이고, 회귀해도 남아요.') + (game.S.gates.length > 1 ? T(' 탐사하지 않은 균열이 ') + (game.S.gates.length - 1) + T('개 더 있어요.') : '') + '</p>');
   }
   function endCard(top) {
-    var S = game.S, paid = window.HUNTER_PAID, steam = window.HUNTER_STORE;
+    var S = game.S, paid = window.HUNTER_PAID, steam = window.hunterSteamStore();
     modal('<div class="k">' + (top ? 'SUMMIT' : 'DEMO') + '</div><h2' + (top ? '' : ' id="demoEndT"') + '>' + (top ? T('탑의 정상에 섰어요') : T('체험판은 여기까지예요')) + '</h2><p>' + CLS[S.cls].n + T(' 헌터 · ') + E.RANK[S.grades] + T('급 · ') + fmtD(S.t) + T(' · 회귀 ') + S.regress + T('번</p><p>') +
       (top ? '' : T('회귀하며 30층까지 계속 오를 수 있어요. 25층과 28층 중계소의 교신도 남아 있어요.') + '</p><h3>' + T('정식판에서 이어지는 것') + '</h3><p class="bon">' + T('31~100층에는 관리자 7명과 관리자급 적 6명이 기다려요.') + '</p><p class="bon">' + T('중계망 너머로 심연의 배낭을 찾아 세계수까지 배달하는 선택 원정이 열려요.') + '</p><p class="bon">' + T('여섯 계열을 키우고, 정상에서 성좌 또는 초월자의 길을 골라요.') + '</p><p style="color:var(--dim)">' + T('저장을 .txt 파일로 받거나 글자로 복사하세요. 정식판의 설정에서 파일을 불러오거나 글자를 붙여 넣으면 이어져요.') + (paid ? '</p><p style="color:var(--dim)" id="paidNote">' + T('서포터판은 100층까지 담은 itch.io 다운로드판이에요. Steam 키는 들어 있지 않아요.') : '') + (paid || steam ? '' : '</p><p style="color:var(--dim)" id="wishSoon">' + T('정식판은 Steam에서 나와요. 출시 예정 페이지가 열리면 이 자리에 찜하기 단추가 생겨요.'))) + '</p>' +
+      relayEchoEnding(top ? 100 : 30) +
       // v12.5 (game-monetization-ux 3, 6): 무료로 이어 가는 길(저장 받기)이 먼저이고 큰 단추다. 가게로 가는 단추는 그 아래의 작고 수수한 단추다 (2차 재검증: 폭 전체, 48px, 빛을 뗐다. index.html #wishRow)
       (top ? '' : '<div class="row"><button class="go" data-act="savefile">' + T('저장 .txt 받기') + '</button><button data-act="demoExport">' + T('저장 복사') + '</button></div><p id="saveMsg" role="status"></p>') +
       (top || !(paid || steam) ? '' : '<div class="row" id="wishRow"><button data-act="store">' + (paid ? T('itch.io 서포터판 보기') : T('Steam에서 찜하기')) + '</button></div>') +
@@ -3302,7 +3320,9 @@
       var can = R.gold >= game.trainCost() ? '' : ' disabled', tRes = trainRes && TT - trainRes.at < 6 ? trainRes : null;
       h += qx('tab', tabdHtml('train') + T('<p class="bon">한 단계마다 전투력 +10%. 자동 수련을 끄고 직접 누르면 단계마다 <b>') + Math.round(P.insight * 100) + T('%</b> 확률로 <b>깨달음</b>을 얻어 한 단계가 덤으로 올라요.</p>')
         + (S.no <= 1 ? '<p class="bon">' + T('첫 승급 시험은 직접 도전해요. 10층을 넘으면 관리자 자동 도전을 켤 수 있어요. 이미 넘은 관리자에게는 회귀한 뒤에도 알아서 도전해요.') + '</p>' : '')
-        + T('<h3>직접 누르는 것</h3><p class="bon">폭주: 게이지가 차면 눌러서 ') + Math.round(game.odDur() * 10) / 10 + T('초 동안 피해 <b>+') + Math.round(P.odDmg * 100) + T('%</b>. 관리자에게 맞춰 쓰면 좋아요. ') + E.RANK[P.autoOdRank] + T('급부터는 알아서 쓰게 할 수 있어요.</p><p class="bon">균열: 5층마다 열려요. 눌러서 장비 셋 중 하나를 골라요. 탐사하지 않고 세 층을 더 오르면 묵힌 균열이 돼요(힘 ') + P.ripeK + T('배, 고를 것은 둘). ') + E.RANK[P.hideRank] + T('급부터는 직접 탐사할 때 가끔 숨은 방이 열려요.</p><p class="bon">배속: ') + E.RANK[P.speedRank[1]] + T('급에 2배, ') + E.RANK[P.speedRank[2]] + T('급에 4배가 열려요. 이미 올라 본 층을 다시 오를 때만 빨라져요.</p><p class="bon">강화: 새 층을 처음 오를 때마다 마석을 얻어요. 장비 칸에서 무기를 강화해요.</p>'));
+        + T('<h3>직접 누르는 것</h3><p class="bon">폭주: 게이지가 차면 눌러서 ') + Math.round(game.odDur() * 10) / 10 + T('초 동안 피해 <b>+') + Math.round(P.odDmg * 100) + T('%</b>. 관리자에게 맞춰 쓰면 좋아요. ') + E.RANK[P.autoOdRank] + T('급부터는 알아서 쓰게 할 수 있어요.</p><p class="bon">균열: 5층마다 열려요. 눌러서 장비 셋 중 하나를 골라요. 탐사하지 않고 세 층을 더 오르면 묵힌 균열이 돼요(힘 ') + P.ripeK + T('배, 고를 것은 둘). ') + E.RANK[P.hideRank] + T('급부터는 직접 탐사할 때 가끔 숨은 방이 열려요.</p>')
+        + speedHelp()
+        + T('<p class="bon">강화: 새 층을 처음 오를 때마다 마석을 얻어요. 장비 칸에서 무기를 강화해요.</p>'));
       h += '<div class="big2" id="trainBox"><div class="n">' + R.level + '<small>' + T('단계') + '</small></div><div class="grow"><b>' + fmt(game.trainCost()) + '</b> ' + T('골드') + '<small id="tlNote" title="' + T('직접 누르면 깨달음 ') + Math.round(P.insight * 100) + '%"></small></div><button data-act="train"' + can + '>' + (PXON ? T('수련하기') : T('수련')) + '</button><button data-act="trainMax"' + can + '>' + T('몰아서 수련') + '</button><i id="tlFill"></i></div>';   // 첫 줄의 글과 막대는 paintTrainLine 이 채운다 (칸을 다시 그리지 않고)
       h += '<p class="res" id="trainRes">' + (tRes ? T('방금 수련 +{0}단계').replace('{0}', tRes.n) + (tRes.ins ? T(' · 깨달음 +') + tRes.ins : '') + T(' · 골드 -') + fmt(tRes.gold) : '') + '</p>';   // 몰아서 수련한 결과 한 줄
       h += vesselHtml();
@@ -3686,6 +3706,12 @@
   function relayHeading(floor, stage) {
     return '<div class="k">' + T('협회 중계망') + ' / ' + floor + 'F</div><h2 id="relayTitle" tabindex="-1">' + RELAY_NAME[stage] + '</h2>';
   }
+  function relayEchoEnding(floor) {
+    var echo = game.relayEcho(floor);
+    if (!echo) return '';
+    var line = echo.route === 'rescue' ? T('마지막 대피등은 돌아오는 사람을 위해 켜 둔 거였어요.') : T('가짜 표지를 지웠어요. 다음 헌터는 자기 길을 찾을 수 있어요.');
+    return '<p class="bon" id="relayEchoEnding">' + ico('M4 16h16M6 12h2m3 0h2m3 0h2M5 8l7-4 7 4') + ' ' + line + '</p>';
+  }
   function relayOpen() {
     var r = game.relay(), h;
     if (!r.available || arena || sos) return;
@@ -3802,7 +3828,7 @@
     $('clock').textContent = clock(S.t);
     if (mini) paintMini();
     var g1 = S.grades + 1, dn = demoNext(), nb = !dn && g1 <= 6 ? E.bossAt(g1 * 10) : null, rw = [], ub = g1 > 6 && !S.path && !S.ended && !DEMO ? nextBoss() : null;   // ub: 상층의 다음 관리자나 관리자급
-    if (nb) { rw.push(E.RANK[g1] + T('급 승급')); if (g1 >= 2 && g1 <= 4) rw.push(T('새 스킬')); if (g1 === 1) rw.push(T('후원 성좌')); if (g1 === 4) rw.push(T('2차 각성')); if (g1 === P.speedRank[1]) rw.push(T('2배속')); if (g1 === P.speedRank[2]) rw.push(T('4배속')); if (g1 === P.autoQRank) rw.push(T('의뢰 자동 수령')); if (g1 === P.autoOdRank) rw.push(T('자동 폭주')); if (g1 === 6) rw.push(T('천공의 문 · 상층')); }
+    if (nb) { rw.push(E.RANK[g1] + T('급 승급')); if (g1 >= 2 && g1 <= 4) rw.push(T('새 스킬')); if (g1 === 1) rw.push(T('후원 성좌')); if (g1 === 4) rw.push(T('2차 각성')); if (g1 === P.speedRank[1] && game.maxSpeed() < 2) rw.push(T('2배속')); if (g1 === P.speedRank[2]) rw.push(T('4배속')); if (g1 === P.autoQRank) rw.push(T('의뢰 자동 수령')); if (g1 === P.autoOdRank) rw.push(T('자동 폭주')); if (g1 === 6) rw.push(T('천공의 문 · 상층')); }
     var gt = arena && arena.trial ? T('이 싸움') + ' · <b>' + arena.name + '</b>' : arena ? T('성좌들의 전장 · <b>') + arena.name + '</b>' : dn ? T('다음 목표 · ') + '<b>' + dn.t + '</b>' + (dn.x ? '<span class="gx"> · ' + dn.x + '</span>' : '') : ub ? T('다음 목표 · ') + ub.floor + (ub.floor % 10 ? T('층 관리자급 <b>') : T('층 관리자 <b>')) + ub.name + '</b><span class="gx">' + T(' 토벌 → ') + (ub.floor === P.floors ? T('탑의 정상') : ub.floor > 90 ? T('용의 심장 +1') : T('정점의 인장 ') + ROMAN[ub.floor / 10 - 6]) + '</span>' : nb ? T('다음 목표 · ') + g1 * 10 + T('층 관리자 <b>') + nb.name + '</b><span class="gx">' + T(' 토벌 → ') + rw.join(' · ') + '</span>' : S.path === 'trans' ? T('초월의 길 · 끝없는 층을 오르는 중 · 최고 <b>') + S.best + T('층</b>') + ' · ' + T('다음 관리자 ') + (Math.floor(S.best / 10) * 10 + 10) + T('층') + (S.tg ? ' · ' + T('초월 ') + S.tg + T('단') : '') : S.path === 'star' ? T('성좌가 되어 다음 헌터를 지켜봐요') : T('탑의 정상에 올랐어요');
     if (vis) {
       gt = '<b>' + T('정상의 나') + '</b> · ' + (vis.t >= VIS.hits[0] - 0.3 && vis.t <= VIS.fin - 0.5 ? T('전투 화면을 눌러 한 번 더 공격하세요.') : T('그 힘은 정상에서 기다려요.'));
@@ -3854,11 +3880,25 @@
     b.className = on ? 'active' : S.od >= 1 ? 'ready' : '';
     $('odFill').style.width = Math.min(1, on ? (S.odU - S.t) / P.odDur : S.od) * 100 + '%';
     $('odName').textContent = on ? T('폭주 중') : T('폭주');
-    var ms = game.maxSpeed(), now = game.speedNow(), sel = Math.min(S.speed || 1, ms), why = S.run.farm ? T('힘을 기르는 동안은 1배') : game.F && game.F.boss ? T('관리자와는 1배') : T('새 층은 1배'), key = ms + '/' + sel + '/' + now + why + P.demoCap;
+    var ms = game.maxSpeed(), now = game.speedNow(), sel = Math.min(S.speed || 1, ms),
+      status = T('진행 {0}배').replace('{0}', now),
+      why = sel === now ? status : S.run.farm ? T('힘을 기르는 동안은 1배') : game.F && game.F.boss ? T('관리자와는 1배') : T('새 층은 1배'),
+      key = ms + '/' + sel + '/' + now + '/' + why + '/' + P.demoCap;
     if (key !== spdKey) {
       spdKey = key;
-      [1, 2, 4].forEach(function (v) { var el = $('sp' + v), lock = v > ms; el.disabled = lock; el.hidden = v === 4 && lock && P.demoCap > 0 && P.speedRank[2] * 10 > P.demoCap;   /* 체험판에서는 열 수 없는 4배를 보이지 않는다 (v12.5 4차 재검증 전) */ el.className = lock ? '' : v !== sel ? '' : now > 1 ? 'on run' : 'on'; el.innerHTML = v + T('배') + (lock ? '<i class="lk"> · ' + E.RANK[P.speedRank[v === 2 ? 1 : 2]] + T('급') + '</i>' : ''); });   // 잠긴 배속의 급수는 좁은 화면에서 줄인다
-      $('spdText').textContent = ms < 2 ? T('배속 · ') + E.RANK[P.speedRank[1]] + T('급부터') : sel < 2 ? T('배속') : now > 1 ? T('올라 본 층 · ') + now + T('배로 진행') : why;
+      $('spdBox').hidden = ms < 2;
+      $('spdBox').setAttribute('aria-label', T('배속'));
+      $('spdText').textContent = sel > 1 ? status : T('배속');
+      [1, 2, 4].forEach(function (v) {
+        var el = $('sp' + v), lock = v > ms, selected = !lock && v === sel, label = v + T('배');
+        el.disabled = lock;
+        el.hidden = v === 4 && P.demoCap > 0 && P.speedRank[2] * 10 > P.demoCap;
+        el.className = !selected ? '' : sel !== now ? 'on wait' : now > 1 ? 'on run' : 'on';
+        el.innerHTML = label + (v === 4 && lock ? '<i class="lk"> · ' + E.RANK[P.speedRank[2]] + T('급') + '</i>' : '');
+        el.setAttribute('aria-pressed', selected);
+        if (selected && sel > 1) { el.title = why; el.setAttribute('aria-label', label + ' · ' + why); }
+        else { el.removeAttribute('title'); el.removeAttribute('aria-label'); }
+      });
     }
     $('odText').textContent = on ? T('피해 +') + Math.round(P.odDmg * 100) + '% · ' + (S.odU - S.t).toFixed(1) + T('초') : S.od >= 1 ? Math.round(game.odDur() * 10) / 10 + T('초 동안 피해 +') + Math.round(P.odDmg * 100) + '%' : T('게이지 ') + Math.floor(S.od * 100) + '%';
     if (PXON) pxHud(on);
@@ -4096,6 +4136,15 @@
       else if (e.t === 'prim') { var pq = primOf(S); Snd.play('insight'); Snd.play('gaze', { rate: 0.8, gain: 0.7 }); V.fx.push({ k: 'ring', x: HX, y: GY - 50, t: 0.6, T: 0.6, c: PRIMC[e.k] }); burst(HX, GY - 50, 22, [PRIMC[e.k], '#ffffff'], { sp: 110, life: 1, r: 2 }); log(T('<em>[후원 성좌]</em> ') + '<b style="color:' + PRIMC[e.k] + '">「' + pq[1] + '」</b> ' + pq[3] + ' · ' + primFx(pq)); }
       else if (e.t === 'primKeep') log(T('<em>[후원 성좌]</em> ') + '「' + primOf(S)[1] + '」' + T(': 그대로 후원해요.'));
       else if (e.t === 'boss') { fellAt = null; fight = { name: e.boss.name, d: {}, actions: { orbs:0, bursts:0, twins:0, breaks:0 } }; Snd.play('boss'); V.bossIn = 1.4; V.tele = 0; if (!e.boss.arena && !game.seen[e.boss.floor]) { game.seen[e.boss.floor] = 1; if (!e.automatic || !S.autoBoss) bossCard(e.boss); } }
+      else if (e.t === 'relayEcho') {
+        var echo = e.echo, rescue = echo.route === 'rescue', tint = rescue ? '#efd28a' : '#a9d8ef';
+        var detail = rescue ? T('8초 동안 최대 체력의 {0}%만큼 보호막').replace('{0}', +(echo.shield * 100).toFixed(1)) : T('이 전투에서 피해 +{0}%').replace('{0}', +(echo.damage * 100).toFixed(1));
+        log(JOBN[echo.job] + ' · ' + T('대피등의 신호') + ' · ' + detail);
+        Snd.play(rescue ? 'gate' : 'insight');
+        [0, 1, 2].forEach(function (i) {
+          V.fx.push({ k: 'ring', x: HX + 18 * i - 18, y: GY - 32 - 7 * i, t: 0.45 + .08 * i, T: 0.45 + .08 * i, c: tint, z: 0.7 });
+        });
+      }
       else if (e.t === 'resonance') {
         V.spells = (V.spells || []).filter(function (p) { return V.t - p.at < p.dur; });
         V.spells.push({ id:e.kind, at:V.t, dur:.58 });
@@ -4103,7 +4152,13 @@
       else if (e.t === 'companion') V.petPulse = V.t;
       else if (e.t === 'begin') { paintBar(); V.mobs = {}; V.dying = []; V.summons = []; V.spells = []; V.special = null; V.petPulse = -10; V.legion = V.cloneT = V.veil = V.dome = V.ghost = V.markT = V.buffT = 0; }
       else if (e.t === 'fail') { if (e.free && S.mo && S.moL && S.moL.f === e.floor && game.moV() > P.qbMo) log('<em>[' + T('기세') + ']</em> ' + T('진 만큼 배웠어요. {0}층에 기세로 다시 오르면 공격 +{1}').replace('{0}', e.floor).replace('{1}', pct(game.moV()))); fellAt = !e.boss && e.combatFloor < e.floor ? { S: S, f: e.floor } : null; if (e.boss) { fightEnd(false); if ((S.fails[e.floor] || 0) === 3) attn(); } Snd.play('down'); tip(e.boss ? 'bossfail' : 'down', e.boss ? (e.why === 'time' ? T('제한 시간 안에 관리자를 쓰러뜨리지 못했어요. 힘을 더 기르거나 관리자 정보의 추천 스킬을 확인하세요. 잃는 것은 없어요.') : T('관리자에게 쓰러졌어요. 힘을 더 기르거나 관리자 정보의 추천 스킬을 확인하세요. 잃는 것은 없어요.')) : T('쓰러져도 잃는 것은 없어요. 힘을 기른 뒤 알아서 다시 올라요.')); log(e.boss ? T('<em>[실패]</em> ') + e.floor + T('층 관리자에게 ') + (e.why === 'time' ? T('시간 초과로 졌어요.') : T('쓰러졌어요.')) + (trMiss(e.floor) ? ' ' + trMiss(e.floor) : T(' 힘을 더 기르거나 관리자 정보의 추천 스킬을 확인하세요.')) : T('<em>[쓰러짐]</em> ') + (e.combatFloor || e.floor) + T('층에서 쓰러졌어요. 아래층에서 수련해요.')); if (e.free) log(T('<em>[직접 도전]</em> 져도 잃은 것은 없어요. 다시 오를 때까지 기다리는 힘은 전과 같아요.')); V.rew = null; }
-      else if (e.t === 'rank') { fanAt = TT; setTimeout(function () { Snd.play('rank'); }, 900); if (S.grades === P.autoOdRank) { tip('autood', T('자동 폭주가 열렸어요. 수련 칸에서 켜고 끌 수 있어요.')); log(T('<em>[자동 폭주]</em> 이제 폭주 게이지가 차면 알아서 써요. 수련 칸에서 끌 수 있어요.')); } noteRec(e.rank, S.t, true); tip('skill', T('새 스킬이 열렸어요. 스킬 칸에서 조합을 바꿔 보세요.')); tip('manual', T('자동 수련을 끄고 직접 누르면 가끔 한 단계가 덤으로 올라요.')); if (S.grades === P.speedRank[1] || S.grades === P.speedRank[2]) { S.speed = game.maxSpeed(); spdKey = ''; tip('speed' + S.speed, S.speed + T('배속이 열렸어요. 올라 본 층을 다시 오를 때만 빨라져요.')); log(T('<em>[배속]</em> ') + S.speed + T('배속이 열렸어요. 새 층과 관리자는 늘 1배로 싸워요.')); } V.rank = { t: 2.6, l: e.rank }; V.banner = null; tipBack(); V.flash = 0.25; burst(W / 2, 110, 46, ['#d3bc90', '#ffffff', cc, '#cbaf7c'], { sp: 300, a0: 3.4, arc: 2.6, g: 340, life: 1.5, r: 3.4, w: 260 }); log(T('<em>[승급]</em> ') + e.floor + T('층 관리자 토벌 · <em>') + e.rank + T('급</em> 헌터가 됐어요.') + (e.skill ? T(' 새 스킬: <em>') + e.skill.name + '</em>' : '')); if (e.floor === P.rankTop && !arena && !DEMO) { if (!(PXCQ && PXCQ.kind === 'gate')) SG.pend('p1'); noteGate(); log(T('<em>[천공의 문]</em> 문이 열렸어요. 61층부터는 S급만 오르는 상층이에요.')); if (!CLEAN) gatePend = TT + 3.2; } }
+      else if (e.t === 'rank') { fanAt = TT; setTimeout(function () { Snd.play('rank'); }, 900); if (S.grades === P.autoOdRank) { tip('autood', T('자동 폭주가 열렸어요. 수련 칸에서 켜고 끌 수 있어요.')); log(T('<em>[자동 폭주]</em> 이제 폭주 게이지가 차면 알아서 써요. 수련 칸에서 끌 수 있어요.')); } noteRec(e.rank, S.t, true); tip('skill', T('새 스킬이 열렸어요. 스킬 칸에서 조합을 바꿔 보세요.')); tip('manual', T('자동 수련을 끄고 직접 누르면 가끔 한 단계가 덤으로 올라요.')); V.rank = { t: 2.6, l: e.rank }; V.banner = null; tipBack(); V.flash = 0.25; burst(W / 2, 110, 46, ['#d3bc90', '#ffffff', cc, '#cbaf7c'], { sp: 300, a0: 3.4, arc: 2.6, g: 340, life: 1.5, r: 3.4, w: 260 }); log(T('<em>[승급]</em> ') + e.floor + T('층 관리자 토벌 · <em>') + e.rank + T('급</em> 헌터가 됐어요.') + (e.skill ? T(' 새 스킬: <em>') + e.skill.name + '</em>' : '')); if (e.floor === P.rankTop && !arena && !DEMO) { if (!(PXCQ && PXCQ.kind === 'gate')) SG.pend('p1'); noteGate(); log(T('<em>[천공의 문]</em> 문이 열렸어요. 61층부터는 S급만 오르는 상층이에요.')); if (!CLEAN) gatePend = TT + 3.2; } }
+      else if (e.t === 'speedUnlock') {
+        var speedTitle = T('{0}배속이 열렸어요').replace('{0}', e.speed), speedNote = T('이미 오른 층을 다시 오를 때만 빨라져요.');
+        toastQ.push([T('배속'), speedTitle, speedNote]);
+        log(T('<em>[배속]</em> ') + speedTitle + '. ' + speedNote);
+        paintHud();
+      }
       else if (e.t === 'demoEnd') { if (!demoShown) { demoShown = true; attn(); if (mini) miniHold.push(function () { endCard(false); }); else endCard(false); } }   // 작은 상태창: 큰 창으로 돌아올 때 띄운다
       else if (e.t === 'stall') log(T('<em>[길눈]</em> ') + e.floor + (E.bossAt(e.floor) ? T('층 앞에 오래 머물렀어요. 버릇이 눈에 익어, 넘을 만해질 때까지 관리자의 체력이 조금씩 낮아져요.') : T('층 앞에 오래 머물렀어요. 길이 눈에 익어, 넘을 만해질 때까지 괴물의 체력이 조금씩 낮아져요.')));
       else if (e.t === 'rest') log(T('<em>[숨 고르기]</em> ') + e.floor + T('층은 아직 벅차요. 아래층에서 힘을 길러요.'));
@@ -5015,7 +5070,7 @@
     sfx: function (n, o) { sgSnd = 1; Snd.play(n, o); sgSnd = 0; }, voice: function (id) { return !!PXON && Snd.voice(id, 9, LANG); }, hush: function (id) { var v = Snd.voc(); if (v && Snd.voiceInfo().id === id) { Snd.setVoc(0); Snd.setVoc(v); } }, duck: sagaDuck, unlock: function () { Snd.unlock(); }, click: function () { Snd.play('click'); },
     inert: function (on) { $('game').inert = on; }, lamp: function () { return !(game.S.no > 1) && !!acct.vis; }, color: function (i) { return CLS[i].c; }, ultVoice: function () { return PXVU[game.S.cls]; }, due: sagaDue, board: sagaBoard, pauseAuto: sagaAuto, holdAuto: function () { if (game.S.autoRegress) press('autoRegress'); },
     jobName: function (id) { return JOBN[id] || ''; }, skillName: function (id) { var i, k; for (i = 0; i < E.CLASSES.length; i++) { k = E.skillList(E.CLASSES[i]).awaken.filter(function (q) { return q.id === id; })[0]; if (k) return k.name; } return ''; },
-    fallback: function (id) { if (id === 'g1' || id === 'g3') choiceCard(); else if (id === 'g4') awakenCard(); }, done: function () { if (rewHold) { V.rew = rewHold; rewHold = null; } } });
+    fallback: function (id) { if (id === 'g1' || id === 'g3') choiceCard(); else if (id === 'g4') awakenCard(); }, done: function () { if (rewHold) { V.rew = rewHold; rewHold = null; } showFirstJobStore(); } });
   // 배지: 금빛은 고를 것이 기다린다(2차 각성, 첫 회귀), 봉랍은 자리를 비운 사이의 지난 장면
   function paintSaga() {
     var S = game.S, b = $('sagaBtn'), q, n, k = '', key; if (!S) return; if (!arena && !vis && !sos && !S.ended && (sgForce || !TESTRUN && !CLEAN)) { q = SG.st(); n = q.pend.length; k = sagaDue('g4') ? 'g4' : FXS.saga !== 2 && q.hold !== (S.no || 1) && sagaG2() ? 'g2' : n ? 'past' : ''; SG.near(S.best, S.no || 1); }
@@ -5710,7 +5765,7 @@
     else if (a === 'backAuto') { if (game.canAutoTrial()) { S.autoBoss = true; save(); var ba = $('backAuto'); if (ba) { ba.textContent = T('자동 도전 켜짐'); ba.setAttribute('aria-pressed', 'true'); ba.className = 'on'; ba.disabled = true; } paintPane(true); } }
     else if (a === 'credits') creditsCard();
     else if (a === 'backGo') { if (!$('ov').hidden) closeModal(); if (v.indexOf('tab:') === 0) { tab = v.split(':')[1]; infoOn = {}; if (tab === 'gear') gxV = v.split(':')[2] || 'set'; paintAll(true); phoneScroll(false); if (v === 'tab:regress:way' && $('way')) $('way').scrollIntoView(); if (v === 'tab:regress:mile') { mlV = null; paintPane(true); if ($('mile')) $('mile').scrollIntoView(); } } else press(v); }   // 돌아옴 카드의 "지금 할 일"
-    else if (a === 'speed') { S.speed = +v; spdKey = ''; Snd.play('speed'); paintHud(); }
+    else if (a === 'speed') { if (game.maxSpeed() <= 1 || +v > game.maxSpeed()) return; S.speed = +v; S.speedPicked = true; Snd.play('speed'); paintHud(); }
     else if (a === 'settings') settingsCard();
     else if (a === 'dex') dexCard();
     else if (a === 'mem') memCard();
@@ -5767,7 +5822,8 @@
       if (relayView && game.relayComplete(relayView.stage, relayView.mask)) {
         relayView = null;
         Snd.play('gate');
-        relayReport(rr, RELAY_MESSAGES[rr.route][rr.stage - 1][1]);
+        var clue = rr.stage === 2 ? ' ' + T('신호판의 세 칸이 10층 방패에 새겨진 자국과 같아요.') : '';
+        relayReport(rr, RELAY_MESSAGES[rr.route][rr.stage - 1][1] + clue);
       }
     }
     else if (a === 'sos') { if (game.sosOn() && !sos) sosCard(); }
@@ -5880,7 +5936,16 @@
     else if (a === 'uaClose') { game.uaClose(); uaSel = []; closeModal(); paintAll(true); save(); }
     else if (a === 'roleCard') { if ((S.ctr > 0 || game.roleFree()) && S.sub) roleCard(); }
     else if (a === 'rolePick') { if (game.roleChange(v)) { onEvents(game.drain()); closeModal(); tab = 'work'; paintAll(true); save(); } }
-    else if (a === 'chPick') { game.choose(0, +v); onEvents(game.drain()); if (SG.busy()) { /* v14: 답 컷이 떠 있다. 남은 고를 것은 단추가 기다린다 */ } else if (S.ch.length) choiceCard(); else closeModal(); paintAll(true); }
+    else if (a === 'chPick') {
+      var firstJob = DEMO && window.hunterSteamStore() && S.job.length === 0 && S.ch[0] && S.ch[0].k === 'job';
+      game.choose(0, +v);
+      if (firstJob && S.job.length === 1) firstJobStorePending = S.job[0];
+      onEvents(game.drain());
+      if (!SG.busy() && !showFirstJobStore()) {
+        if (S.ch.length) choiceCard(); else closeModal();
+      }
+      paintAll(true);
+    }
     else if (a === 'sigs') sigsCard();
     else if (a === 'tap') { game.tap(); onEvents(game.drain()); }
     else if (a === 'forge') forgeCard();
@@ -6021,7 +6086,7 @@
       n = roll.left; click('[data-act="re"]'); ok('다시 깨우기', roll.left === n - 1);
       click('[data-act="start"]'); S = game.S; ok('각성하면 게임이 시작되고 짧은 안내가 뜬다', !!S && S.cls === 0 && !$('game').hidden && !$('ov').hidden && $('modal').textContent.indexOf(T('탑에 오신 것을 환영해요')) >= 0);
       ok('처음 안내에 알아서 되는 것(자동)과 직접 누르는 것(직접)이 한 줄씩 짧게 나뉘어 적혀 있다 (긴 목록은 도움말에 있다). 창의 글은 모두 합쳐 300자를 넘지 않는다', document.querySelectorAll('#modal .ay p').length === 2 && !!document.querySelector('#modal .ay p:first-child .mode:not(.you)') && !!document.querySelector('#modal .ay p:last-child .mode.you') && $('modal').textContent.indexOf(T('싸움, 수련, 층 오르기. 창을 닫아 두어도 절반의 속도로 계속해요.')) >= 0 && $('modal').textContent.length <= (LANG === 'ko' ? 300 : 560));
-      ok('처음 안내에 켜고 끌 수 있는 것과 그 자리가 한 줄로 적혀 있다 (자동 수련, 성좌의 메시지, 소리, 음악, 작은 창, 배속)', document.querySelectorAll('#modal p.sw').length === 1 && document.querySelector('#modal p.sw').textContent.indexOf(E.RANK[P.speedRank[1]]) >= 0 && document.querySelector('#modal p.sw').textContent.length < 130);
+      ok('처음 안내에 켜고 끌 수 있는 것과 그 자리가 한 줄로 적혀 있다 (자동 수련, 성좌의 메시지, 소리, 음악, 작은 창, 배속)', document.querySelectorAll('#modal p.sw').length === 1 && document.querySelector('#modal p.sw').textContent.indexOf(T('첫 회귀 또는 D급')) >= 0 && document.querySelector('#modal p.sw').textContent.length < 130);
       click('[data-act="close"]'); ok('안내를 닫으면 게임이 흐른다', $('ov').hidden && !paused);
       // v12.5 7블록 (청사진 2~4단계): 처음 30초. 시작한 때의 저장과 운으로 되돌린다
       (function () {
@@ -6317,12 +6382,12 @@
       quiet(); achGot = {}; toastQ = []; checkAch(); paintToast(0.01); ok('업적이 쌓이고 알림이 뜬다', !!achGot.step && !!achGot.w1 && !achGot.top && !!(loadRec().ach || {}).w1 && !$('toast').hidden && $('toast').textContent.indexOf(T('업적 달성')) >= 0);
       click('[data-tab="rec"]'); ok('기록 칸에 업적이 보인다: 얻은 것 셋과 다음 셋까지만 보이고, 더 보기를 누르면 모두 나오고, 접기를 누르면 다시 줄어든다', (function () { var a = document.querySelectorAll('.ach').length, b = document.querySelectorAll('.ach.on').length, c2; click('[data-act="fold"][data-v="ach"]'); c2 = document.querySelectorAll('.ach').length; click('[data-act="fold"][data-v="ach"]'); return a <= 6 && b >= 2 && c2 === ACH.length && document.querySelectorAll('.ach').length === a; })()); click('[data-tab="train"]');
       lv = S.grades; S.grades = P.autoOdRank; S.autoOd = true; S.od = 1; S.odU = 0; game.update(0.05); i = S.t < S.odU; S.autoOd = false; S.od = 1; S.odU = 0; game.update(0.05); ok(E.RANK[P.autoOdRank] + T('급부터 폭주를 알아서 쓰고, 끄면 쓰지 않는다'), i && S.od === 1 && S.cnt.od >= 1); S.grades = lv; S.autoOd = true; S.od = 0; onEvents(game.drain());
-      n = S.grades; var b0 = S.best, fm = S.run.farm, fb = game.F.boss; S.run.farm = 0; game.F.boss = null;
-      S.grades = P.speedRank[1]; paintHud(); click('#sp4'); click('#sp2'); ok(E.RANK[P.speedRank[1]] + T('급이 되면 2배만 열린다'), S.speed === 2 && !$('sp2').disabled && $('sp4').disabled);
+      n = S.grades; var b0 = S.best, fm = S.run.farm, fb = game.F.boss, speedPicked = S.speedPicked; S.run.farm = 0; game.F.boss = null;
+      S.grades = P.speedRank[1]; paintHud(); click('#sp4'); click('#sp2'); ok(E.RANK[P.speedRank[1]] + T('급이 되면 2배만 열린다'), S.speed === 2 && S.speedPicked && !$('sp2').disabled && $('sp4').disabled);
       S.grades = P.speedRank[2]; paintHud(); click('#sp4'); ok(E.RANK[P.speedRank[2]] + T('급이 되면 4배가 열린다'), S.speed === 4 && $('sp4').className.indexOf('on') >= 0);
       S.best = S.run.floor + 5; i = game.speedNow(); S.best = S.run.floor; ok('배속은 이미 올라 본 층에서만 걸린다', i === 4 && game.speedNow() === 1);
       S.best = S.run.floor + 5; game.F.boss = { x: 1 }; i = game.speedNow(); game.F.boss = null; S.run.farm = 3; ok('관리자와 아래층 수련은 늘 1배', i === 1 && game.speedNow() === 1);
-      S.grades = n; S.best = b0; S.run.farm = fm; game.F.boss = fb; S.speed = 1; spdKey = ''; paintHud();
+      S.grades = n; S.best = b0; S.run.farm = fm; game.F.boss = fb; S.speed = 1; if (speedPicked == null) delete S.speedPicked; else S.speedPicked = speedPicked; spdKey = ''; paintHud();
       while (S.gates.length) game.claimGate(0, 0);
       var sub0 = S.sub, sig0 = S.run.sig, ch0 = S.ch; S.ch = []; S.sub = null; game.offer('sub'); onEvents(game.drain()); paintAll(true); ok('보조 직업을 고를 단추가 보인다', !$('chBtn').hidden && $('chBtn').textContent.indexOf(T('보조 직업 선택')) >= 0);
       click('#chBtn'); ok('보조 직업 넷이 나온다', document.querySelectorAll('[data-act="chPick"]').length === 4); click('[data-act="chPick"][data-v="1"]'); ok('고른 보조 직업이 된다', S.sub === 'smith' && $('ov').hidden && $('chBtn').hidden);
@@ -6834,7 +6899,7 @@
       [10, 20, 30, 40, 50, 60].forEach(function (bf) { var bb = E.bossAt(bf); S.fails[bf] = 3; bossCard(bb); closeModal(); });
       game.openGate(25); gateCard(); closeModal(); recordCard(); closeModal(); endCard(false); closeModal(); S.path = null; S.ended = true; summitCard(); closeModal(); S.path = 'star'; S.title = { mod: 'regress', core: game.sk.awaken[0].path }; starCard(); closeModal(); recordCard(); closeModal(); paintStat(); S.ended = false; S.path = 'trans';
       ok('모든 계열의 칸과 관리자 창, 각성 창이 오류 없이 그려진다', true);
-      (function () { var hs0 = window.HUNTER_STORE, hp0 = window.HUNTER_PAID, wa, wb, wg, ws, wd, wm, ss, noPlay; window.HUNTER_PAID = ''; window.HUNTER_STORE = ''; endCard(false); wa = !!$('wishSoon') && !$('wishRow') && $('modal').querySelectorAll('button.go').length === 1; closeModal(); window.HUNTER_STORE = 'https://store.steampowered.com/app/0/'; endCard(false); wg = $('modal').querySelectorAll('button.go'); ws = $('modal').querySelector('[data-act="store"]'); wb = wg.length === 1 && wg[0].getAttribute('data-act') === 'savefile' && !$('wishSoon') && !!$('wishRow') && !!ws && ws.closest('#wishRow') === $('wishRow') && !ws.classList.contains('go') && !!(wg[0].compareDocumentPosition(ws) & 4) && parseFloat(getComputedStyle(ws).fontSize) < parseFloat(getComputedStyle(wg[0]).fontSize) && getComputedStyle(ws).boxShadow === 'none' && ws.offsetHeight <= wg[0].offsetHeight && getComputedStyle(ws).flexGrow === '0'; closeModal();
+      (function () { var hs0 = window.HUNTER_STORE, hp0 = window.HUNTER_PAID, wa, wb, wg, ws, wd, wm, ss, noPlay; window.HUNTER_PAID = ''; window.HUNTER_STORE = ''; endCard(false); wa = !!$('wishSoon') && !$('wishRow') && $('modal').querySelectorAll('button.go').length === 1; closeModal(); window.HUNTER_STORE = 'https://store.steampowered.com/app/123456/'; endCard(false); wg = $('modal').querySelectorAll('button.go'); ws = $('modal').querySelector('[data-act="store"]'); wb = wg.length === 1 && wg[0].getAttribute('data-act') === 'savefile' && !$('wishSoon') && !!$('wishRow') && !!ws && ws.closest('#wishRow') === $('wishRow') && !ws.classList.contains('go') && !!(wg[0].compareDocumentPosition(ws) & 4) && parseFloat(getComputedStyle(ws).fontSize) < parseFloat(getComputedStyle(wg[0]).fontSize) && getComputedStyle(ws).boxShadow === 'none' && ws.offsetHeight <= wg[0].offsetHeight && getComputedStyle(ws).flexGrow === '0'; closeModal();
         // v12.5 3차 재검증: 놀이 화면에는 가게로 가는 것이 없다 (끝에 닿기 전에도, 끝 카드를 닫은 뒤에도). 가게는 시작 화면의 링크와 설정 칸의 수수한 줄 하나에만 있고, 그 줄은 체험판에서만 보인다
         noPlay = function () { return !$('menuStore') && !document.querySelector('#game .storeLink, #game [data-act="store"]'); };
         wd = [DEMO, demoShown]; DEMO = true; demoShown = false; paintStat(); wm = [noPlay()]; demoShown = true; endCard(false); wm.push($('modal').querySelectorAll('[data-act="store"]').length === 1); closeModal(); paintStat(); wm.push(noPlay());
@@ -6860,7 +6925,7 @@
       quiet(); closeModal(); S = game.S; S.ch = []; S.gates = []; paintAll(true);
       // 전투 화면의 글: 처음 안내는 모두 두 줄 안에 든다. 넓은 화면과, 휴대전화 폭(안내의 너비 337px, 글자 12px)으로 좁힌 모습을 모두 잰다
       var tipFit = function (s, phone) { var el = $('tip'), was = el.hidden, old = el.innerHTML, sp, fit; el.innerHTML = '<span></span>'; sp = el.firstChild; sp.textContent = s; el.hidden = false; if (phone) { el.style.maxWidth = '335px'; el.style.fontSize = '12px'; } fit = sp.scrollHeight <= sp.clientHeight + 1 && sp.clientHeight <= 40; el.style.maxWidth = el.style.fontSize = ''; el.innerHTML = old; el.hidden = was; return fit; };
-      var tipList = Object.keys(tipAll).concat(ULK.map(function (k) { return ULT[k]; }), PACE.map(function (q) { return q[3]; }), [2, 4].map(function (v) { return v + T('배속이 열렸어요. 올라 본 층을 다시 오를 때만 빨라져요.'); })).filter(function (s, q, a) { return a.indexOf(s) === q && s.indexOf('tip-') !== 0; });
+      var tipList = Object.keys(tipAll).concat(ULK.map(function (k) { return ULT[k]; }), PACE.map(function (q) { return q[3]; })).filter(function (s, q, a) { return a.indexOf(s) === q && s.indexOf('tip-') !== 0; });
       var tipBad = tipList.filter(function (s) { return !tipFit(s, false) || !tipFit(s, true); });
       ok('전투 화면의 처음 안내는 모두 두 줄 안에 든다 (넓은 화면과 휴대전화 폭 모두. 스무 개 넘게 잰다)', tipList.length >= 20 && tipBad.length === 0); if (tipBad.length) out.push('  ' + tipBad.join(' | '));
       ok('길잡이의 짧은 한마디는 과제마다 하나씩 있고 모두 짧다 (다음 걸음의 과제까지)', GUIDE.every(function (m) { return !!GSHORT[m[0]] && GSHORT[m[0]].length <= (LANG === 'ko' ? 28 : 60) && GSHORT[m[0]].length < m[2].length; }) && E.GUIDE2.every(function (m) { var k = m[0]; return !!GUIDE2T[k] && !!GSHORT[k] && GSHORT[k].length <= (LANG === 'ko' ? 28 : 60) && GSHORT[k].length < GUIDE2T[k][1].length; }), E.GUIDE2.filter(function (m) { var k = m[0]; return !(GSHORT[k] && GSHORT[k].length <= (LANG === 'ko' ? 28 : 60) && GSHORT[k].length < GUIDE2T[k][1].length); }).map(function (m) { return m[0]; }).join());

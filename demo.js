@@ -4,5 +4,10 @@
 const PAID_URL = 'https://8plutus8.itch.io/transcendent-hunter-supporter-beta';
 window.HUNTER_DEMO = true;
 window.HUNTER_STORE = '';
+window.hunterSteamStore = function () {
+  const url = window.HUNTER_STORE;
+  const match = typeof url === 'string' && /^https:\/\/store\.steampowered\.com\/app\/([1-9]\d{0,9})(?:\/[\w-]+)?\/?$/.exec(url.trim());
+  return match ? 'https://store.steampowered.com/app/' + match[1] + '/' : '';
+};
 window.HUNTER_PAID = PAID_URL;
 window.HUNTER_SUPPORT = 'https://8plutus8.itch.io/transcendenthunter';

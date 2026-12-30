@@ -147,6 +147,8 @@
   .storeLink { flex: none; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--gold); text-decoration: none; padding: 7px 10px; border: 1px solid #9a793d; border-radius: 5px; background: #2c1310eb; }
   .storeLink:hover, .storeLink:focus-visible { color: #f0ebde; border-color: var(--gold); background: #463921; }
   .storeLink::after { content: " ↗"; }
+  #firstJobSteam { color: var(--gold); font-size: 14px; padding: 7px 0; }
+  #firstJobSteam:hover, #firstJobSteam:focus-visible { color: #f0ebde; }
   /* 영어 화면: 영문에 맞는 글꼴, 긴 제목은 조금 작게 */
   html[lang="en"] { --serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif; }
   html[lang="en"] .logo b { font-size: clamp(34px, 6.4vw, 84px); letter-spacing: .02em; animation-delay: .15s, 1.4s; } html[lang="en"] .logo span { text-transform: uppercase; margin-top: .1em; animation-delay: .3s; }   /* 영어 제목은 이름이 먼저다 (ui.js 가 두 줄의 차례를 바꾼다): Transcendent Hunter: Idle Tower */
@@ -198,7 +200,7 @@
   #saveBox { width: 100%; box-sizing: border-box; background: #0d0e13; color: #e1d8bf; border: 1px solid var(--line); border-radius: 3px; padding: 6px; font: 13px Consolas, monospace; resize: vertical; }
   .spd { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: center; }
   .spd small { color: var(--dim); font-size: 12px; } .spd span { display: flex; gap: 4px; } .spd button { padding: 5px 9px; font-size: 13px; }
-  .spd button.run { border-color: var(--gold); color: var(--gold); } .spd .lk { font-style: normal; }
+  .spd button.run { border-color: var(--gold); color: var(--gold); } .spd button.wait { border-style: dashed; } .spd .lk { font-style: normal; }
   #odBtn { flex: 1 1 auto; position: relative; overflow: hidden; text-align: left; padding: 8px 12px; border-radius: 3px; min-height: 46px; }
   #odBtn i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, rgba(201, 172, 119, .25), rgba(209, 184, 139, .5)); }
   #odBtn b, #odBtn small { position: relative; display: block; } #odBtn b { font: 700 15px var(--serif); letter-spacing: .1em; } #odBtn small { color: #e5dec9; font-size: 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
@@ -375,6 +377,7 @@
   .relay-paths small, .relay-switches small { display: block; color: #dfd6ba; margin-top: 3px; }
   .relay-paths button:focus-visible, .relay-switches button:focus-visible, .relay-actions button:focus-visible, #relayBtn:focus-visible { outline: 2px solid var(--cy); outline-offset: 2px; }
   .relay-actions { margin-top: 12px; }
+  #relayEchoEnding svg { display: inline-block; width: 1em; height: 1em; vertical-align: -.15em; }
   #expeditionBtn { color: #d0e8d9; border-color: #53a672; min-height: 44px; padding: 3px 7px; font-size: 13px; }
   .exp-view { position: relative; margin: 12px 0; overflow: hidden; border: 1px solid #7a756a; background: #15171f; }
   .exp-view canvas { display: block; width: 100%; height: auto; }
@@ -474,7 +477,8 @@
     .ab, .items, .achs { grid-template-columns: 1fr; }
     /* 맨 위 한 줄: 급수, 이름, 배속. 다음 목표는 전투 화면 아래의 알림 줄로 간다 */
     .top { gap: 2px 10px; padding: 6px 10px; margin-bottom: 8px; } .who b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .badge { width: 40px; height: 40px; font-size: 21px; } .who { flex: 1 1 0; min-width: 0; } .goal { margin-top: 0; }
-    .top .spd { flex: 0 0 auto; } .top .spd small { display: none; } .top .spd button { min-width: 42px; padding: 5px 4px; } .spd .lk { display: none; }
+    .top .spd { flex: 0 0 auto; gap: 0; } .top .spd small { order: 1; line-height: 1.2; }
+    .top .spd button { min-width: 44px; padding: 3px 4px; } .top #sp4:disabled, .spd .lk { display: none; }
     #game { padding: 8px 8px calc(var(--tabsH, 64px) + 20px); } .stagebox { padding: 6px 8px 8px; }   /* 아래 탭 줄의 실제 높이(ui.js 의 fitTabs, 안전 영역과 큰 글자 포함) 위에 마지막 줄이 선다 */
     /* 전투 화면은 창의 양 끝까지 닿는다(검토 뒤 고침, 청사진 15단계): 17 = #game 의 여백 8 + 액자의 여백 8 + 테두리 1. 레일, 알림 줄, 단추는 액자 안에 그대로 선다 */
     body:not(.cine) #game:not(.mini) .stage { margin-left: -17px; margin-right: -17px; border-left-width: 0; border-right-width: 0; border-radius: 0; }
@@ -775,6 +779,8 @@
   .v131 #game .side button:active, .v131 #game .stagebox button:active, .v131 #game .top button:active, .v131 #ov .modal button:active { transform: translateY(2px); filter: none; box-shadow: inset 0 2px 5px rgba(0,0,0,.75), 0 0 0 #05050a; }
   .v131 #game .side button:disabled, .v131 #game .stagebox button:disabled { opacity: 1; color: var(--faint); border-color: #35302a; background: var(--iron-1); box-shadow: inset 0 1px 3px rgba(0,0,0,.6); filter: none; transform: none; }
   .v131 #game .side button.on, .v131 #ov .modal button.on { color: var(--bronze-hi); border-color: var(--bronze-2); background: linear-gradient(180deg, #5a4524, #2c2114); }
+  .v131 #game .spd button.on { color: #1a1206; border-color: var(--gilt-2); background: linear-gradient(180deg, var(--bronze-hi), var(--bronze-2)); }
+  .v131 #game .spd button.on.wait { color: var(--bronze-hi); border-color: var(--bronze-2); background: #2c2114; }
   .v131 #ov .modal #wishRow button, .v131 #ov .modal #setStore button { background: none; box-shadow: none; color: var(--dim); }
   /* 금박: 지금 누르면 얻는 것 하나 */
   .v131 #game #acts button:not([data-sm]):not(#gChip), .v131 #game button.go, .v131 #ov .modal button.go { border: 1px solid var(--gilt-hi); color: #1a1206; font-weight: 700; text-shadow: 0 1px 0 rgba(255,243,204,.5); background: linear-gradient(180deg, var(--gilt-hi) 0, var(--gilt-2) 40%, #a87a34 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(90,61,28,.85), 0 2px 0 #05050a, 0 0 16px rgba(211,168,78,.26); }
@@ -978,7 +984,6 @@
     .v131:not(.cine) #game:not(.mini) > .top .spd small { color: var(--mute); }
     .v131:not(.cine) #game:not(.mini) > .top .spd span { gap: 0; }
     .v131:not(.cine) #game:not(.mini) > .top .spd button { min-height: 30px; padding: 3px 11px; margin-left: -1px; font-size: 13px; }
-    .v131:not(.cine) #game:not(.mini) > .top .spd button.on, .v131:not(.cine) #game:not(.mini) > .top .spd button.run { color: #1a1206; border-color: var(--gilt-2); background: linear-gradient(180deg, var(--bronze-hi), var(--bronze-2)); }
     .v131:not(.cine) #game:not(.mini) > .top .spd button:disabled { opacity: 1; color: var(--faint); }
     .v131:not(.cine) #game:not(.mini) > .top .clock { padding-left: 12px; border-left: 1px solid var(--bronze-0); line-height: 1.25; }
     .v131:not(.cine) #game:not(.mini) .cols { flex: 1 1 0; min-height: 0; gap: 6px; align-items: stretch; grid-template-columns: minmax(0, 1fr) clamp(340px, 26.5vw, 440px); grid-template-rows: minmax(0, 1fr); }
@@ -1139,6 +1144,11 @@
   }
   /* 휴대전화: 전투 화면은 창의 양 끝까지. 장식의 두께를 줄여 수련 단추까지 첫 화면에 든다 */
   @media (max-width: 520px) {
+    .v131:not(.cine) #game:not(.mini) > .top .spd { flex-direction: column; gap: 2px; margin-left: 0; }
+    .v131:not(.cine) #game:not(.mini) > .top .spd button { min-height: 44px; padding: 3px 4px; }
+    .v131 #game:not(.mini) > .top .tools:empty { display: none; }
+    .v131 #game:not(.mini) > .top .who b { font-size: 15px; letter-spacing: .01em; white-space: normal; overflow-wrap: anywhere; }
+    .v131 #game:not(.mini) > .top .who small { overflow-wrap: anywhere; }
     .v131 #game:not(.mini) .win { border-width: 4px; }
     .v131 #game:not(.mini) > .top { margin-bottom: 4px; }
     .v131 #game:not(.mini) .stagebox :is(.strip, .acts, #route, .guide, .hud, .tray, .bar) { margin-top: 4px; }
@@ -1358,7 +1368,7 @@
       <div class="guide" id="guide" hidden><small id="gNo"></small><b id="gTitle"></b><span id="gHint"></span><button class="q" id="gMore" data-act="guideMore" aria-label="?" data-keep>?</button><button id="gGo" data-act="backGo" hidden></button><button data-act="guideSkip">건너뛰기</button><p id="gLong" hidden></p></div>
       <div class="guide atoff" id="atOff" hidden><b>자동 수련이 꺼져 있어요</b><span>골드가 쌓이고 있어요</span><button class="go" data-act="autoTrainOn">켜기</button></div>
       <button id="pip" data-act="toBattle" hidden><canvas id="pipCv" width="422" height="128"></canvas><span><b id="pipF" data-keep></b><small>전투 화면으로 ↑</small><u>지금 누를 곳 ▲</u></span></button><button id="hlGo" data-act="hlGo" data-keep hidden></button>
-      <div class="hud"><button id="odBtn" data-act="od"><i id="odFill"></i><b id="odName">폭주</b><small id="odText">게이지가 차면 눌러서 쓰기</small></button><button id="scoutBtn" data-act="scout"><b>수색</b><small id="scoutText" data-keep></small></button><div class="spd" id="spdBox"><small id="spdText">배속</small><span><button data-act="speed" data-v="1" id="sp1">1배</button><button data-act="speed" data-v="2" id="sp2">2배</button><button data-act="speed" data-v="4" id="sp4">4배</button></span></div></div>
+      <div class="hud"><button id="odBtn" data-act="od"><i id="odFill"></i><b id="odName">폭주</b><small id="odText">게이지가 차면 눌러서 쓰기</small></button><button id="scoutBtn" data-act="scout"><b>수색</b><small id="scoutText" data-keep></small></button><div class="spd" id="spdBox" role="group" hidden><small id="spdText">배속</small><span><button data-act="speed" data-v="1" id="sp1">1배</button><button data-act="speed" data-v="2" id="sp2">2배</button><button data-act="speed" data-v="4" id="sp4">4배</button></span></div></div>
       <div class="tray" id="tray"><button id="qPill" data-act="qfold" hidden></button><div class="sigs" id="sigs" hidden></div><div class="inv" id="inv" hidden></div></div>
       <div class="quests" id="quests" hidden></div>
       <div class="ministat"><span id="mState"></span><button id="mGo" hidden></button><button data-act="mini">큰 창</button></div>
